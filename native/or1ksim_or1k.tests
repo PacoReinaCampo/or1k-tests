@@ -40,3 +40,6 @@ or1k/or1k-ticksyscall.S
 or1k/or1k-timer.S
 or1k/or1k-trapdelayslot.S
 or1k/or1k-trap.S
+or1k/or1k-vdx.S
+or1k/or1k-wdx.S
+or1k/or1k-ydx.S
