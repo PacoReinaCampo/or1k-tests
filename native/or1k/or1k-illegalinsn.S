@@ -97,23 +97,24 @@ _main:
 	l.movhi	r2,0	/* clear r2 - used as exception main function counter */
 
 	/* An unsupported instruction - customs */
-#define TEST_CUST(N)                            \
+#define TEST_CUST(N, INSN)                      \
         l.mfspr r3,r0,OR1K_SPR_SYS_UPR_ADDR;                  \
         l.srli  r3,r3,24;                       \
         l.andi  r3,r3,(1<<(N-1));               \
         l.sfne  r3,r0;                          \
         OR1K_DELAYED_NOP(l.bf    have_cust##N); \
-	l.cust1;                                \
+	INSN;                                   \
 	l.addi	r2,r2,1;                        \
 have_cust##N:
-        TEST_CUST(1)
-        TEST_CUST(2)
-        TEST_CUST(3)
-        TEST_CUST(4)
-        TEST_CUST(5)
-        TEST_CUST(6)
-        TEST_CUST(7)
-        TEST_CUST(8)
+        TEST_CUST(1, l.cust1)
+        TEST_CUST(2, l.cust2)
+        TEST_CUST(3, l.cust3)
+        TEST_CUST(4, l.cust4)
+        TEST_CUST(5, l.cust5)
+        /* The zero payload in slot 6 is also the YDX launch encoding. */
+        TEST_CUST(6, .word 0xf4000003)
+        TEST_CUST(7, l.cust7)
+        TEST_CUST(8, l.cust8)
 
         l.mfspr r3,r0,OR1K_SPR_SYS_UPR_ADDR  
         l.andi  r3,r3,OR1K_SPR_SYS_UPR_MP_MASK
@@ -135,7 +136,7 @@ have_of32s:
         l.andi  r3,r3,OR1K_SPR_SYS_CPUCFGR_OF64S_MASK
         l.sfne  r3,r0
         OR1K_DELAYED_NOP(l.bf    have_of64s)
-	lf.add.s r4,r5,r6
+	lf.add.d r4,r5,r6,r7,r8,r9
 	l.addi	r2,r2,1
 have_of64s:     
 

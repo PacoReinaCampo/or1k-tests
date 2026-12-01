@@ -98,22 +98,40 @@ _main:
 	l.movhi	r1,0	/* clear r1 - used as exception handler counter */
 	l.movhi	r2,0	/* clear r2 - used as exception main function counter */
 
-	/* An unsupported instruction, custom insns, in delay slot */
-	l.j	test_function
-	 l.cust1
+	/* The branch target is reached only if the delay slot fails to trap. */
+	l.mfspr	r3,r0,OR1K_SPR_SYS_UPR_ADDR
+	l.srli	r3,r3,24
+	l.andi	r3,r3,2
+	l.sfne	r3,r0
+	l.bf	have_cust2
+	 l.nop
+	l.j	test_fail
+	 l.cust2
 	l.addi	r2,r2,1
-
-	l.j	test_function
+have_cust2:
+	l.mfspr	r3,r0,OR1K_SPR_SYS_UPR_ADDR
+	l.andi	r3,r3,OR1K_SPR_SYS_UPR_MP_MASK
+	l.sfne	r3,r0
+	l.bf	have_mac
+	 l.nop
+	l.j	test_fail
 	 l.msb	r0,r0
 	l.addi	r2,r2,1
-
-	l.j	test_function
+have_mac:
+	l.mfspr	r3,r0,OR1K_SPR_SYS_CPUCFGR_ADDR
+	l.andi	r3,r3,OR1K_SPR_SYS_CPUCFGR_OF64S_MASK
+	l.sfne	r3,r0
+	l.bf	have_of64s
+	 l.nop
+	l.j	test_fail
 	 lf.madd.d r3,r4,r1,r2,r5,r6
 	l.addi	r2,r2,1
+have_of64s:
 
 	l.sfeq	r1,r2
 
 	l.bf	test_ok
+	 l.nop
 
 test_fail:	
 	l.movhi	r3,0xbaaa
@@ -129,6 +147,3 @@ test_ok:
 	l.nop
 	l.nop
 
-test_function:
-	l.nop 	0x1
-	
