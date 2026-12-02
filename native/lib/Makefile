@@ -17,7 +17,7 @@ libsupport.a: $(OBJS)
 	$(RANLIB) $@
 
 $(SOBJ): %.o: %.S
-	$(CC) -c $< -o $@
+	$(CC) -I../include -c $< -o $@
 
 $(COBJ): %.o: %.c
 	$(CC) -I../include $(CFLAGS) -c $< -o $@
