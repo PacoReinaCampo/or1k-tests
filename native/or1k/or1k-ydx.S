@@ -66,7 +66,34 @@ _start:
 	load32 r4, counter
 	l.lwz r3, 0(r4)
 	check32 r3, 2
+	load32 r4, good_job
+	lw.launch r8, r4
+	check32 r8, 0
+	load32 r4, single_job
+	lw.launch r8, r4
+	l.sfeqi	r8, 0
+	OR1K_DELAYED_NOP(l.bf test_fail)
+	lw.poll	r3, r8
+	check32 r3, 0
+	ly.wait	r3, r8
+	check32 r3, 3
+	lw.wait	r3, r8
+	check32 r3, 1
+	lw.poll	r3, r8
+	check32 r3, 3
+	load32 r4, single_result
+	l.lwz	r3, 0(r4)
+	check32 r3, 0x80800070
 	finish_test
+
+agent_tensor:
+	load32 r4, 0x80f17f8f
+	load32 r5, 0x807f01f1
+	ly.add.b r4, r4, r5
+	load32 r5, 0x32107654
+	ly.perm.n r4, r4, r5
+	l.sw	0(r3), r4
+	OR1K_DELAYED_NOP(l.jr r9)
 
 	/* Agents see their argument in r3 and an independent r6. */
 agent_add:
@@ -114,3 +141,11 @@ data:
 	.long	10, 20, 0, 30, 40, 0
 completion:
 	.space	24
+single_job:
+	.long	1, 0, 0, 1, single_agent
+single_agent:
+	.long	agent_tensor, single_result, single_completion
+single_result:
+	.long	0
+single_completion:
+	.space	8
